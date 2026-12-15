@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'screens/inventory_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -43,8 +44,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> pages = const [
     DashboardScreen(),
-    PlaceholderScreen(
-      title: 'Equipment Inventory',
+    const InventoryScreen(),
       message: 'Equipment records will appear here.',
       icon: Icons.inventory_2_outlined,
     ),
