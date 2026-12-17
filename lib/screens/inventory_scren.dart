@@ -58,6 +58,40 @@ class _InventoryScreenState extends State<InventoryScreen> {
     ),
   ];
 
+  final TextEditingController searchController = TextEditingController();
+
+  String selectedCategory = 'All Categories';
+
+  List<String> get categories {
+    final list = equipmentList
+        .map((item) => item.category)
+        .toSet()
+        .toList();
+
+    list.sort();
+
+    return ['All Categories', ...list];
+  }
+
+  List<Equipment> get filteredEquipment {
+    return equipmentList.where((item) {
+      final searchMatch = item.name
+          .toLowerCase()
+          .contains(searchController.text.toLowerCase().trim());
+
+      final categoryMatch = selectedCategory == 'All Categories' ||
+          item.category == selectedCategory;
+
+      return searchMatch && categoryMatch;
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> addEquipment() async {
     final result = await showDialog<Equipment>(
       context: context,
@@ -180,6 +214,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final displayedEquipment = filteredEquipment;
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -216,15 +252,79 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
           const SizedBox(height: 16),
 
+          TextField(
+            controller: searchController,
+            onChanged: (value) {
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              hintText: 'Search equipment by name...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        searchController.clear();
+                        setState(() {});
+                      },
+                    ),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          DropdownButtonFormField<String>(
+            value: selectedCategory,
+            decoration: const InputDecoration(
+              labelText: 'Filter by Category',
+              prefixIcon: Icon(Icons.category_outlined),
+              border: OutlineInputBorder(),
+            ),
+            items: categories.map((category) {
+              return DropdownMenuItem(
+                value: category,
+                child: Text(category),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                setState(() {
+                  selectedCategory = value;
+                });
+              }
+            },
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            'Showing ${displayedEquipment.length} of ${equipmentList.length} items',
+            style: const TextStyle(
+              color: Colors.grey,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
           Expanded(
-            child: equipmentList.isEmpty
+            child: displayedEquipment.isEmpty
                 ? const Center(
-                    child: Text('No equipment found. Add equipment to begin.'),
+                    child: Text(
+                      'No equipment found.',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey,
+                      ),
+                    ),
                   )
                 : ListView.builder(
-                    itemCount: equipmentList.length,
+                    itemCount: displayedEquipment.length,
                     itemBuilder: (context, index) {
-                      final item = equipmentList[index];
+                      final item = displayedEquipment[index];
+                      final originalIndex = equipmentList.indexOf(item);
 
                       return Card(
                         color: Colors.white,
@@ -251,8 +351,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               children: [
                                 Text(item.category),
                                 const SizedBox(height: 5),
-                                Text('Available: ${item.availableQuantity}'),
                                 Text('Total: ${item.totalQuantity}'),
+                                Text('Available: ${item.availableQuantity}'),
+                                Text('Damaged: ${item.damagedQuantity}'),
                                 Text('Location: ${item.location}'),
                               ],
                             ),
@@ -266,7 +367,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   Icons.edit_outlined,
                                   color: Color(0xFF0D1B2A),
                                 ),
-                                onPressed: () => editEquipment(index),
+                                onPressed: () => editEquipment(originalIndex),
                               ),
                               IconButton(
                                 tooltip: 'Delete',
@@ -274,7 +375,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   Icons.delete_outline,
                                   color: Colors.red,
                                 ),
-                                onPressed: () => deleteEquipment(index),
+                                onPressed: () => deleteEquipment(originalIndex),
                               ),
                             ],
                           ),
@@ -393,7 +494,6 @@ class _EquipmentFormDialogState extends State<EquipmentFormDialog> {
                   },
                 ),
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: categoryController,
                   decoration: const InputDecoration(
@@ -409,7 +509,6 @@ class _EquipmentFormDialogState extends State<EquipmentFormDialog> {
                   },
                 ),
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: quantityController,
                   keyboardType: TextInputType.number,
@@ -437,7 +536,6 @@ class _EquipmentFormDialogState extends State<EquipmentFormDialog> {
                   },
                 ),
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: locationController,
                   decoration: const InputDecoration(
@@ -453,7 +551,6 @@ class _EquipmentFormDialogState extends State<EquipmentFormDialog> {
                   },
                 ),
                 const SizedBox(height: 14),
-
                 TextFormField(
                   controller: descriptionController,
                   maxLines: 3,
