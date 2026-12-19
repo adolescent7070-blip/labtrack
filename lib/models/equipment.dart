@@ -21,4 +21,21 @@ class Equipment {
   int get borrowedQuantity {
     return totalQuantity - availableQuantity - damagedQuantity;
   }
+
+  Equipment copyWith({
+    int? totalQuantity,
+    int? availableQuantity,
+    int? damagedQuantity,
+  }) {
+    return Equipment(
+      name: name,
+      category: category,
+      totalQuantity: totalQuantity ?? this.totalQuantity,
+      availableQuantity: availableQuantity ?? this.availableQuantity,
+      damagedQuantity: damagedQuantity ?? this.damagedQuantity,
+      location: location,
+      description: description,
+    );
+  }
 }
+

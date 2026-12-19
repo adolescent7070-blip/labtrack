@@ -1,6 +1,8 @@
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'screens/inventory_screen.dart';
+import 'screens/borrowing_screen.dart';
+import 'screens/return_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -44,20 +46,9 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> pages = const [
     DashboardScreen(),
-    const InventoryScreen(),
-      message: 'Equipment records will appear here.',
-      icon: Icons.inventory_2_outlined,
-    ),
-    PlaceholderScreen(
-      title: 'Borrow Equipment',
-      message: 'Equipment borrowing will be available here.',
-      icon: Icons.assignment_outlined,
-    ),
-    PlaceholderScreen(
-      title: 'Return Equipment',
-      message: 'Equipment returns will be managed here.',
-      icon: Icons.assignment_return_outlined,
-    ),
+    InventoryScreen(),
+    BorrowingScreen(),
+    ReturnScreen(),
     PlaceholderScreen(
       title: 'History and Reports',
       message: 'Borrowing and return history will appear here.',
@@ -214,10 +205,7 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 10),
         const Text(
           'Note: Statistics are sample data for demonstration.',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey),
         ),
       ],
     );

@@ -1,4 +1,4 @@
-
+import '../models/app_data.dart';
 import 'package:flutter/material.dart';
 import '../models/equipment.dart';
 
@@ -10,7 +10,7 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  final List<Equipment> equipmentList = [
+  List<Equipment> get equipmentList => AppData.equipmentList;
     Equipment(
       name: 'Arduino Uno',
       category: 'Microcontrollers',
